@@ -1,14 +1,52 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
-            fx:controller="CONTROLLER_NAME"
-            prefHeight="400.0" prefWidth="600.0">
+            fx:controller="com.mftplus.controller.CustomerController"
+            prefHeight="450.0" prefWidth="850.0">
+    <children>
+        <GridPane layoutX="24.0" layoutY="24.0" prefWidth="280.0" hgap="8.0" vgap="8.0">
+            <children>
+                <Label text="Id" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <TextField fx:id="idText" editable="false" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
 
+                <Label text="Name" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <TextField fx:id="nameText" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                <Label text="Family" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <TextField fx:id="familyText" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                <Label text="Phone" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                <TextField fx:id="phoneText" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                <Label text="Email" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                <TextField fx:id="emailText" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+            </children>
+        </GridPane>
+
+        <HBox layoutX="24.0" layoutY="240.0" spacing="8.0">
+            <children>
+                <Button fx:id="newButton" text="New"/>
+                <Button fx:id="saveButton" text="Save"/>
+                <Button fx:id="editButton" text="Edit"/>
+                <Button fx:id="removeButton" text="Remove"/>
+            </children>
+        </HBox>
+
+        <Label layoutX="330.0" layoutY="28.0" text="Search Family"/>
+        <TextField fx:id="familySearchText" layoutX="420.0" layoutY="24.0" prefWidth="220.0"/>
+
+        <TableView fx:id="customerTable" layoutX="330.0" layoutY="68.0" prefHeight="350.0" prefWidth="495.0">
+            <columns>
+                <TableColumn fx:id="idColumn" prefWidth="60.0" text="Id"/>
+                <TableColumn fx:id="nameColumn" prefWidth="100.0" text="Name"/>
+                <TableColumn fx:id="familyColumn" prefWidth="110.0" text="Family"/>
+                <TableColumn fx:id="phoneColumn" prefWidth="110.0" text="Phone"/>
+                <TableColumn fx:id="emailColumn" prefWidth="115.0" text="Email"/>
+            </columns>
+        </TableView>
+    </children>
 </AnchorPane>
