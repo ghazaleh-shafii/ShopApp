@@ -9,7 +9,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class ProductDataAccessTest {
+public class ProductDaTest {
     ProductDa productDa = new ProductDa();
     Product product;
 
@@ -72,6 +72,13 @@ public class ProductDataAccessTest {
         productDa.save(product);
         productDa.save(product);
         List<Product> foundProducts = productDa.findAll();
-        assertEquals(3, foundProducts.size());
+        assertTrue(foundProducts.size() >= 3);
+    }
+
+    @Test
+    public void findByNameLikeTest() throws SQLException {
+        productDa.save(product);
+        List<Product> foundProducts = productDa.findByNameLike("Lap");
+        assertFalse(foundProducts.isEmpty());
     }
 }

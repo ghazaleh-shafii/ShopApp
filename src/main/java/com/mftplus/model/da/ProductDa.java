@@ -7,7 +7,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ProductDa implements AutoCloseable{
+public class ProductDa implements AutoCloseable {
     private ConnectionProvider connectionProvider = new ConnectionProvider();
     private Connection connection;
     private PreparedStatement preparedStatement;
@@ -28,7 +28,6 @@ public class ProductDa implements AutoCloseable{
         preparedStatement.setString(3, product.getBrand());
         preparedStatement.setDouble(4, product.getPrice());
         preparedStatement.execute();
-
     }
 
     public void update(Product product) throws SQLException {
@@ -41,7 +40,6 @@ public class ProductDa implements AutoCloseable{
         preparedStatement.setDouble(3, product.getPrice());
         preparedStatement.setLong(4, product.getId());
         preparedStatement.execute();
-
     }
 
     public void deleteById(Long productId) throws SQLException {
@@ -51,7 +49,6 @@ public class ProductDa implements AutoCloseable{
         );
         preparedStatement.setLong(1, productId);
         preparedStatement.execute();
-
     }
 
     public Product findById(Long productId) throws SQLException {
@@ -71,10 +68,8 @@ public class ProductDa implements AutoCloseable{
                     .price(resultSet.getDouble("PRICE"))
                     .build();
         }
-
         return product;
     }
-
 
     public List<Product> findAll() throws SQLException {
         connection = connectionProvider.getConnection();
@@ -94,14 +89,40 @@ public class ProductDa implements AutoCloseable{
                     .build();
             productList.add(product);
         }
+        return productList;
+    }
 
+    // Custom finder
+    public List<Product> findByNameLike(String name) throws SQLException {
+        connection = connectionProvider.getConnection();
+        preparedStatement = connection.prepareStatement(
+                "SELECT * FROM PRODUCTS WHERE NAME like ?"
+        );
+        preparedStatement.setString(1, name + "%");
+        ResultSet resultSet = preparedStatement.executeQuery();
+
+        List<Product> productList = new ArrayList<>();
+        while (resultSet.next()) {
+            Product product = Product
+                    .builder()
+                    .id(resultSet.getLong("ID"))
+                    .name(resultSet.getString("NAME"))
+                    .brand(resultSet.getString("BRAND"))
+                    .price(resultSet.getDouble("PRICE"))
+                    .build();
+            productList.add(product);
+        }
         return productList;
     }
 
     @Override
-    public void close() throws SQLException {
+    public void close() throws Exception {
         System.out.println("close connection");
-        preparedStatement.close();
-        connection.close();
+        if (preparedStatement != null) {
+            preparedStatement.close();
+        }
+        if (connection != null) {
+            connection.close();
+        }
     }
 }

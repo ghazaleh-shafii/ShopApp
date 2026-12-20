@@ -36,4 +36,10 @@ public class ProductBl {
             return productDa.findAll();
         }
     }
+
+    public List<Product> findByNameLike(String name) throws Exception {
+        try (ProductDa productDa = new ProductDa()) {
+            return productDa.findByNameLike(name);
+        }
+    }
 }
