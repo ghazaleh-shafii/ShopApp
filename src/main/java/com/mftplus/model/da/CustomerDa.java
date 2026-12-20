@@ -8,12 +8,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CustomerDa implements AutoCloseable {
-    private ConnectionProvider connectionProvider = new ConnectionProvider();
     private Connection connection;
     private PreparedStatement preparedStatement;
 
     public void save(Customer customer) throws SQLException {
-        connection = connectionProvider.getConnection();
+        connection = ConnectionProvider.getInstance().getConnection();
         preparedStatement = connection.prepareStatement("select customer_seq.nextval from dual");
         ResultSet resultSet = preparedStatement.executeQuery();
         resultSet.next();
@@ -31,7 +30,7 @@ public class CustomerDa implements AutoCloseable {
     }
 
     public void update(Customer customer) throws SQLException {
-        connection = connectionProvider.getConnection();
+        connection = ConnectionProvider.getInstance().getConnection();
         preparedStatement = connection.prepareStatement(
                 "UPDATE CUSTOMERS SET NAME=?, FAMILY=?, PHONE=?, EMAIL=? WHERE ID=?"
         );
@@ -44,7 +43,7 @@ public class CustomerDa implements AutoCloseable {
     }
 
     public void deleteById(Long customerId) throws SQLException {
-        connection = connectionProvider.getConnection();
+        connection = ConnectionProvider.getInstance().getConnection();
         preparedStatement = connection.prepareStatement(
                 "DELETE FROM CUSTOMERS WHERE ID=?"
         );
@@ -53,7 +52,7 @@ public class CustomerDa implements AutoCloseable {
     }
 
     public Customer findById(Long customerId) throws SQLException {
-        connection = connectionProvider.getConnection();
+        connection = ConnectionProvider.getInstance().getConnection();
         preparedStatement = connection.prepareStatement(
                 "SELECT * FROM CUSTOMERS WHERE ID=?"
         );
@@ -74,7 +73,7 @@ public class CustomerDa implements AutoCloseable {
     }
 
     public List<Customer> findAll() throws SQLException {
-        connection = connectionProvider.getConnection();
+        connection = ConnectionProvider.getInstance().getConnection();
         preparedStatement = connection.prepareStatement(
                 "SELECT * FROM CUSTOMERS"
         );
@@ -96,7 +95,7 @@ public class CustomerDa implements AutoCloseable {
     }
 
     public List<Customer> findByFamily(String family) throws SQLException {
-        connection = connectionProvider.getConnection();
+        connection = ConnectionProvider.getInstance().getConnection();
         preparedStatement = connection.prepareStatement(
                 "SELECT * FROM CUSTOMERS WHERE FAMILY like ?"
         );

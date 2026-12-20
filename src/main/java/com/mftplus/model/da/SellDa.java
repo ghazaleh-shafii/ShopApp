@@ -9,12 +9,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class SellDa implements AutoCloseable {
-    private ConnectionProvider connectionProvider = new ConnectionProvider();
     private Connection connection;
     private PreparedStatement preparedStatement;
 
     public void save(Sell sell) throws SQLException {
-        connection = connectionProvider.getConnection();
+        connection = ConnectionProvider.getInstance().getConnection();
         preparedStatement = connection.prepareStatement("select sell_seq.nextval from dual");
         ResultSet resultSet = preparedStatement.executeQuery();
         resultSet.next();
@@ -34,7 +33,7 @@ public class SellDa implements AutoCloseable {
     }
 
     public void update(Sell sell) throws SQLException {
-        connection = connectionProvider.getConnection();
+        connection = ConnectionProvider.getInstance().getConnection();
         LocalDate sellDate = (sell.getSellDate() != null) ? sell.getSellDate() : LocalDate.now();
         preparedStatement = connection.prepareStatement(
                 "UPDATE SELLS SET CUSTOMER_ID=?, PRODUCT_ID=?, QUANTITY=?, TOTAL_PRICE=?, SELL_DATE=? WHERE ID=?"
@@ -49,7 +48,7 @@ public class SellDa implements AutoCloseable {
     }
 
     public void deleteById(Long sellId) throws SQLException {
-        connection = connectionProvider.getConnection();
+        connection = ConnectionProvider.getInstance().getConnection();
         preparedStatement = connection.prepareStatement(
                 "DELETE FROM SELLS WHERE ID=?"
         );
@@ -58,7 +57,7 @@ public class SellDa implements AutoCloseable {
     }
 
     public Sell findById(Long sellId) throws SQLException {
-        connection = connectionProvider.getConnection();
+        connection = ConnectionProvider.getInstance().getConnection();
         preparedStatement = connection.prepareStatement(
                 "SELECT * FROM SELLS WHERE ID=?"
         );
@@ -80,7 +79,7 @@ public class SellDa implements AutoCloseable {
     }
 
     public List<Sell> findAll() throws SQLException {
-        connection = connectionProvider.getConnection();
+        connection = ConnectionProvider.getInstance().getConnection();
         preparedStatement = connection.prepareStatement(
                 "SELECT * FROM SELLS"
         );
@@ -101,9 +100,8 @@ public class SellDa implements AutoCloseable {
         return sellList;
     }
 
-    // Custom finder
     public List<Sell> findByCustomerId(Long customerId) throws SQLException {
-        connection = connectionProvider.getConnection();
+        connection = ConnectionProvider.getInstance().getConnection();
         preparedStatement = connection.prepareStatement(
                 "SELECT * FROM SELLS WHERE CUSTOMER_ID=?"
         );

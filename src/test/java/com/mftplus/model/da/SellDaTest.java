@@ -1,5 +1,7 @@
 package com.mftplus.model.da;
 
+import com.mftplus.model.entity.Customer;
+import com.mftplus.model.entity.Product;
 import com.mftplus.model.entity.Sell;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,13 +14,30 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class SellDaTest {
     private final SellDa sellDa = new SellDa();
+    private final CustomerDa customerDa = new CustomerDa();
+    private final ProductDa productDa = new ProductDa();
     private Sell sell;
 
     @BeforeEach
-    public void init() {
+    public void init() throws SQLException {
+        Customer customer = Customer.builder()
+                .name("Ali")
+                .family("Mohammadi")
+                .phone("09120000000")
+                .email("ali@example.com")
+                .build();
+        customerDa.save(customer);
+
+        Product product = Product.builder()
+                .name("Laptop")
+                .brand("Asus")
+                .price(45000.0)
+                .build();
+        productDa.save(product);
+
         sell = Sell.builder()
-                .customerId(1L)
-                .productId(1L)
+                .customerId(customer.getId())
+                .productId(product.getId())
                 .quantity(2)
                 .totalPrice(90000.0)
                 .sellDate(LocalDate.now())

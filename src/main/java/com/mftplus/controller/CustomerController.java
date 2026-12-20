@@ -36,57 +36,63 @@ public class CustomerController implements Initializable {
         try {
             resetForm();
         } catch (Exception e) {
-            new Alert(Alert.AlertType.ERROR, "Customer Load Error : \n" + e.getMessage(), ButtonType.OK).show();
+            new Alert(Alert.AlertType.ERROR, "Customer Load Error : \n" + e.getMessage(), ButtonType.OK).showAndWait();
         }
 
         newButton.setOnAction(event -> {
             try {
                 resetForm();
             } catch (Exception e) {
-                new Alert(Alert.AlertType.ERROR, "Customer Reset Error : \n" + e.getMessage(), ButtonType.OK).show();
+                new Alert(Alert.AlertType.ERROR, "Customer Reset Error : \n" + e.getMessage(), ButtonType.OK).showAndWait();
             }
         });
 
         saveButton.setOnAction(event -> {
             try {
                 save(nameText.getText(), familyText.getText(), phoneText.getText(), emailText.getText());
-                new Alert(Alert.AlertType.INFORMATION, "Customer Saved", ButtonType.OK).show();
+                new Alert(Alert.AlertType.INFORMATION, "Customer Saved", ButtonType.OK).showAndWait();
                 resetForm();
             } catch (Exception e) {
-                new Alert(Alert.AlertType.ERROR, "Customer Save Error : \n" + e.getMessage(), ButtonType.OK).show();
+                new Alert(Alert.AlertType.ERROR, "Customer Save Error : \n" + e.getMessage(), ButtonType.OK).showAndWait();
             }
         });
 
         editButton.setOnAction(event -> {
             try {
+                if (idText.getText().trim().isEmpty()) {
+                    return;
+                }
                 update(
-                        Long.valueOf(idText.getText()),
+                        Long.valueOf(idText.getText().trim()),
                         nameText.getText(),
                         familyText.getText(),
                         phoneText.getText(),
                         emailText.getText()
                 );
-                new Alert(Alert.AlertType.INFORMATION, "Customer Updated", ButtonType.OK).show();
+                new Alert(Alert.AlertType.INFORMATION, "Customer Updated", ButtonType.OK).showAndWait();
                 resetForm();
             } catch (Exception e) {
-                new Alert(Alert.AlertType.ERROR, "Customer Update Error : \n" + e.getMessage(), ButtonType.OK).show();
+                new Alert(Alert.AlertType.ERROR, "Customer Update Error : \n" + e.getMessage(), ButtonType.OK).showAndWait();
             }
         });
 
         removeButton.setOnAction(event -> {
             try {
+                if (idText.getText().trim().isEmpty()) {
+                    return;
+                }
                 Alert askRemove = new Alert(
                         Alert.AlertType.CONFIRMATION,
                         "Are you sure?",
                         ButtonType.YES, ButtonType.NO
                 );
                 if (askRemove.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
-                    deleteById(Long.valueOf(idText.getText()));
-                    new Alert(Alert.AlertType.INFORMATION, "Customer Removed", ButtonType.OK).show();
+                    deleteById(Long.valueOf(idText.getText().trim()));
+                    new Alert(Alert.AlertType.INFORMATION, "Customer Removed", ButtonType.OK).showAndWait();
                     resetForm();
                 }
             } catch (Exception e) {
-                new Alert(Alert.AlertType.ERROR, "Customer Remove Error : \n" + e.getMessage(), ButtonType.OK).show();
+                new Alert(Alert.AlertType.ERROR, "Customer Remove Error : \n" + e.getMessage(), ButtonType.OK).showAndWait();
             }
         });
 
@@ -105,7 +111,7 @@ public class CustomerController implements Initializable {
             try {
                 showDataOnTable(findByFamily(familySearchText.getText()));
             } catch (Exception e) {
-                new Alert(Alert.AlertType.ERROR, "Customer Search Error : \n" + e.getMessage(), ButtonType.OK).show();
+                new Alert(Alert.AlertType.ERROR, "Customer Search Error : \n" + e.getMessage(), ButtonType.OK).showAndWait();
             }
         });
     }
@@ -154,7 +160,7 @@ public class CustomerController implements Initializable {
     }
 
     private void showDataOnTable(List<Customer> customerList) {
-        ObservableList<Customer> customers = FXCollections.observableList(customerList);
+        ObservableList<Customer> customers = FXCollections.observableArrayList(customerList);
         idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
         nameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
         familyColumn.setCellValueFactory(new PropertyValueFactory<>("family"));

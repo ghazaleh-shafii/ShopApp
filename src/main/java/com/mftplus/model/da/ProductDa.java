@@ -8,12 +8,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ProductDa implements AutoCloseable {
-    private ConnectionProvider connectionProvider = new ConnectionProvider();
     private Connection connection;
     private PreparedStatement preparedStatement;
 
     public void save(Product product) throws SQLException {
-        connection = connectionProvider.getConnection();
+        connection = ConnectionProvider.getInstance().getConnection();
         preparedStatement = connection.prepareStatement(
                 "select product_seq.nextval from dual"
         );
@@ -31,7 +30,7 @@ public class ProductDa implements AutoCloseable {
     }
 
     public void update(Product product) throws SQLException {
-        connection = connectionProvider.getConnection();
+        connection = ConnectionProvider.getInstance().getConnection();
         preparedStatement = connection.prepareStatement(
                 "UPDATE PRODUCTS SET NAME=?, BRAND=?, PRICE=? WHERE ID=?"
         );
@@ -43,7 +42,7 @@ public class ProductDa implements AutoCloseable {
     }
 
     public void deleteById(Long productId) throws SQLException {
-        connection = connectionProvider.getConnection();
+        connection = ConnectionProvider.getInstance().getConnection();
         preparedStatement = connection.prepareStatement(
                 "DELETE FROM PRODUCTS WHERE ID=?"
         );
@@ -52,7 +51,7 @@ public class ProductDa implements AutoCloseable {
     }
 
     public Product findById(Long productId) throws SQLException {
-        connection = connectionProvider.getConnection();
+        connection = ConnectionProvider.getInstance().getConnection();
         preparedStatement = connection.prepareStatement(
                 "SELECT * FROM PRODUCTS WHERE ID=?"
         );
@@ -72,7 +71,7 @@ public class ProductDa implements AutoCloseable {
     }
 
     public List<Product> findAll() throws SQLException {
-        connection = connectionProvider.getConnection();
+        connection = ConnectionProvider.getInstance().getConnection();
         preparedStatement = connection.prepareStatement(
                 "SELECT * FROM PRODUCTS"
         );
@@ -92,9 +91,8 @@ public class ProductDa implements AutoCloseable {
         return productList;
     }
 
-    // Custom finder
     public List<Product> findByNameLike(String name) throws SQLException {
-        connection = connectionProvider.getConnection();
+        connection = ConnectionProvider.getInstance().getConnection();
         preparedStatement = connection.prepareStatement(
                 "SELECT * FROM PRODUCTS WHERE NAME like ?"
         );
