@@ -3,7 +3,10 @@ package com.mftplus.model.da;
 import com.mftplus.model.entity.Product;
 import com.mftplus.model.utils.ConnectionProvider;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -109,7 +112,7 @@ public class ProductDa implements AutoCloseable {
 
     @Override
     public void close() throws Exception {
-        System.out.println("close connection");
+        System.out.println("Close connection");
         if (preparedStatement != null) {
             preparedStatement.close();
         }

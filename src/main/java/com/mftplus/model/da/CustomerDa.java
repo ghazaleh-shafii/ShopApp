@@ -3,7 +3,10 @@ package com.mftplus.model.da;
 import com.mftplus.model.entity.Customer;
 import com.mftplus.model.utils.ConnectionProvider;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
