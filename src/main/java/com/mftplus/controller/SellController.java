@@ -46,33 +46,36 @@ public class SellController implements Initializable {
         try {
             resetForm();
         } catch (Exception e) {
-            new Alert(Alert.AlertType.ERROR, "Sell Load Error : \n" + e.getMessage(), ButtonType.OK).showAndWait();
+            showError("Sell Load Error", e.getMessage());
         }
 
         newButton.setOnAction(event -> {
             try {
                 resetForm();
             } catch (Exception e) {
-                new Alert(Alert.AlertType.ERROR, "Sell Reset Error : \n" + e.getMessage(), ButtonType.OK).showAndWait();
+                showError("Sell Reset Error", e.getMessage());
             }
         });
 
         saveButton.setOnAction(event -> {
             try {
                 LocalDate date = (sellDatePicker.getValue() != null) ? sellDatePicker.getValue() : LocalDate.now();
+                double totalPrice = totalPriceText.getText().trim().isEmpty()
+                        ? 0.0
+                        : Double.parseDouble(totalPriceText.getText().trim());
                 save(
                         Long.valueOf(customerIdText.getText().trim()),
                         Long.valueOf(productIdText.getText().trim()),
                         Integer.parseInt(quantityText.getText().trim()),
-                        Double.parseDouble(totalPriceText.getText().trim()),
+                        totalPrice,
                         date
                 );
-                new Alert(Alert.AlertType.INFORMATION, "Sell Saved", ButtonType.OK).showAndWait();
+                showInfo("Sell Saved");
                 resetForm();
             } catch (NumberFormatException e) {
-                new Alert(Alert.AlertType.ERROR, "Please enter a valid number", ButtonType.OK).showAndWait();
+                showError("Input Error", "Please enter a valid number");
             } catch (Exception e) {
-                new Alert(Alert.AlertType.ERROR, "Sell Save Error : \n" + e.getMessage(), ButtonType.OK).showAndWait();
+                showError("Sell Save Error", e.getMessage());
             }
         });
 
@@ -82,20 +85,23 @@ public class SellController implements Initializable {
                     return;
                 }
                 LocalDate date = (sellDatePicker.getValue() != null) ? sellDatePicker.getValue() : LocalDate.now();
+                double totalPrice = totalPriceText.getText().trim().isEmpty()
+                        ? 0.0
+                        : Double.parseDouble(totalPriceText.getText().trim());
                 update(
                         Long.valueOf(idText.getText().trim()),
                         Long.valueOf(customerIdText.getText().trim()),
                         Long.valueOf(productIdText.getText().trim()),
                         Integer.parseInt(quantityText.getText().trim()),
-                        Double.parseDouble(totalPriceText.getText().trim()),
+                        totalPrice,
                         date
                 );
-                new Alert(Alert.AlertType.INFORMATION, "Sell Updated", ButtonType.OK).showAndWait();
+                showInfo("Sell Updated");
                 resetForm();
             } catch (NumberFormatException e) {
-                new Alert(Alert.AlertType.ERROR, "Please enter a valid number", ButtonType.OK).showAndWait();
+                showError("Input Error", "Please enter a valid number");
             } catch (Exception e) {
-                new Alert(Alert.AlertType.ERROR, "Sell Update Error : \n" + e.getMessage(), ButtonType.OK).showAndWait();
+                showError("Sell Update Error", e.getMessage());
             }
         });
 
@@ -111,11 +117,11 @@ public class SellController implements Initializable {
                 );
                 if (askRemove.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
                     deleteById(Long.valueOf(idText.getText().trim()));
-                    new Alert(Alert.AlertType.INFORMATION, "Sell Removed", ButtonType.OK).showAndWait();
+                    showInfo("Sell Removed");
                     resetForm();
                 }
             } catch (Exception e) {
-                new Alert(Alert.AlertType.ERROR, "Sell Remove Error : \n" + e.getMessage(), ButtonType.OK).showAndWait();
+                showError("Sell Remove Error", e.getMessage());
             }
         });
 
@@ -131,9 +137,9 @@ public class SellController implements Initializable {
             }
         });
 
-        customerSearchText.setOnKeyTyped(event -> {
+        customerSearchText.textProperty().addListener((obs, oldVal, newVal) -> {
             try {
-                String text = customerSearchText.getText().trim();
+                String text = newVal.trim();
                 if (text.isEmpty()) {
                     showDataOnTable(findAll());
                 } else {
@@ -141,7 +147,7 @@ public class SellController implements Initializable {
                 }
             } catch (NumberFormatException ignored) {
             } catch (Exception e) {
-                new Alert(Alert.AlertType.ERROR, "Sell Search Error : \n" + e.getMessage(), ButtonType.OK).showAndWait();
+                showError("Sell Search Error", e.getMessage());
             }
         });
     }
@@ -201,5 +207,13 @@ public class SellController implements Initializable {
         totalPriceColumn.setCellValueFactory(new PropertyValueFactory<>("totalPrice"));
         sellDateColumn.setCellValueFactory(new PropertyValueFactory<>("sellDate"));
         sellTable.setItems(sells);
+    }
+
+    private void showError(String header, String message) {
+        new Alert(Alert.AlertType.ERROR, header + " : \n" + message, ButtonType.OK).showAndWait();
+    }
+
+    private void showInfo(String message) {
+        new Alert(Alert.AlertType.INFORMATION, message, ButtonType.OK).showAndWait();
     }
 }

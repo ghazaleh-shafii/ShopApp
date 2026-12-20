@@ -14,10 +14,12 @@ public class SellDa implements AutoCloseable {
 
     public void save(Sell sell) throws SQLException {
         connection = ConnectionProvider.getInstance().getConnection();
-        preparedStatement = connection.prepareStatement("select sell_seq.nextval from dual");
-        ResultSet resultSet = preparedStatement.executeQuery();
-        resultSet.next();
-        sell.setId(resultSet.getLong("nextval"));
+
+        try (PreparedStatement seqStmt = connection.prepareStatement("select sell_seq.nextval from dual");
+             ResultSet resultSet = seqStmt.executeQuery()) {
+            resultSet.next();
+            sell.setId(resultSet.getLong(1));
+        }
 
         LocalDate sellDate = (sell.getSellDate() != null) ? sell.getSellDate() : LocalDate.now();
         preparedStatement = connection.prepareStatement(
@@ -62,42 +64,40 @@ public class SellDa implements AutoCloseable {
                 "SELECT * FROM SELLS WHERE ID=?"
         );
         preparedStatement.setLong(1, sellId);
-        ResultSet resultSet = preparedStatement.executeQuery();
-        Sell sell = null;
-        if (resultSet.next()) {
-            Date sqlDate = resultSet.getDate("SELL_DATE");
-            sell = Sell.builder()
-                    .id(resultSet.getLong("ID"))
-                    .customerId(resultSet.getLong("CUSTOMER_ID"))
-                    .productId(resultSet.getLong("PRODUCT_ID"))
-                    .quantity(resultSet.getInt("QUANTITY"))
-                    .totalPrice(resultSet.getDouble("TOTAL_PRICE"))
-                    .sellDate(sqlDate != null ? sqlDate.toLocalDate() : null)
-                    .build();
+        try (ResultSet resultSet = preparedStatement.executeQuery()) {
+            if (resultSet.next()) {
+                Date sqlDate = resultSet.getDate("SELL_DATE");
+                return Sell.builder()
+                        .id(resultSet.getLong("ID"))
+                        .customerId(resultSet.getLong("CUSTOMER_ID"))
+                        .productId(resultSet.getLong("PRODUCT_ID"))
+                        .quantity(resultSet.getInt("QUANTITY"))
+                        .totalPrice(resultSet.getDouble("TOTAL_PRICE"))
+                        .sellDate(sqlDate != null ? sqlDate.toLocalDate() : null)
+                        .build();
+            }
+            return null;
         }
-        return sell;
     }
 
     public List<Sell> findAll() throws SQLException {
         connection = ConnectionProvider.getInstance().getConnection();
-        preparedStatement = connection.prepareStatement(
-                "SELECT * FROM SELLS"
-        );
-        ResultSet resultSet = preparedStatement.executeQuery();
-
-        List<Sell> sellList = new ArrayList<>();
-        while (resultSet.next()) {
-            Date sqlDate = resultSet.getDate("SELL_DATE");
-            sellList.add(Sell.builder()
-                    .id(resultSet.getLong("ID"))
-                    .customerId(resultSet.getLong("CUSTOMER_ID"))
-                    .productId(resultSet.getLong("PRODUCT_ID"))
-                    .quantity(resultSet.getInt("QUANTITY"))
-                    .totalPrice(resultSet.getDouble("TOTAL_PRICE"))
-                    .sellDate(sqlDate != null ? sqlDate.toLocalDate() : null)
-                    .build());
+        preparedStatement = connection.prepareStatement("SELECT * FROM SELLS");
+        try (ResultSet resultSet = preparedStatement.executeQuery()) {
+            List<Sell> sellList = new ArrayList<>();
+            while (resultSet.next()) {
+                Date sqlDate = resultSet.getDate("SELL_DATE");
+                sellList.add(Sell.builder()
+                        .id(resultSet.getLong("ID"))
+                        .customerId(resultSet.getLong("CUSTOMER_ID"))
+                        .productId(resultSet.getLong("PRODUCT_ID"))
+                        .quantity(resultSet.getInt("QUANTITY"))
+                        .totalPrice(resultSet.getDouble("TOTAL_PRICE"))
+                        .sellDate(sqlDate != null ? sqlDate.toLocalDate() : null)
+                        .build());
+            }
+            return sellList;
         }
-        return sellList;
     }
 
     public List<Sell> findByCustomerId(Long customerId) throws SQLException {
@@ -106,21 +106,21 @@ public class SellDa implements AutoCloseable {
                 "SELECT * FROM SELLS WHERE CUSTOMER_ID=?"
         );
         preparedStatement.setLong(1, customerId);
-        ResultSet resultSet = preparedStatement.executeQuery();
-
-        List<Sell> sellList = new ArrayList<>();
-        while (resultSet.next()) {
-            Date sqlDate = resultSet.getDate("SELL_DATE");
-            sellList.add(Sell.builder()
-                    .id(resultSet.getLong("ID"))
-                    .customerId(resultSet.getLong("CUSTOMER_ID"))
-                    .productId(resultSet.getLong("PRODUCT_ID"))
-                    .quantity(resultSet.getInt("QUANTITY"))
-                    .totalPrice(resultSet.getDouble("TOTAL_PRICE"))
-                    .sellDate(sqlDate != null ? sqlDate.toLocalDate() : null)
-                    .build());
+        try (ResultSet resultSet = preparedStatement.executeQuery()) {
+            List<Sell> sellList = new ArrayList<>();
+            while (resultSet.next()) {
+                Date sqlDate = resultSet.getDate("SELL_DATE");
+                sellList.add(Sell.builder()
+                        .id(resultSet.getLong("ID"))
+                        .customerId(resultSet.getLong("CUSTOMER_ID"))
+                        .productId(resultSet.getLong("PRODUCT_ID"))
+                        .quantity(resultSet.getInt("QUANTITY"))
+                        .totalPrice(resultSet.getDouble("TOTAL_PRICE"))
+                        .sellDate(sqlDate != null ? sqlDate.toLocalDate() : null)
+                        .build());
+            }
+            return sellList;
         }
-        return sellList;
     }
 
     @Override

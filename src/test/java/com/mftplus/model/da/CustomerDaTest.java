@@ -1,6 +1,7 @@
 package com.mftplus.model.da;
 
 import com.mftplus.model.entity.Customer;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -21,6 +22,11 @@ public class CustomerDaTest {
                 .phone("09120000000")
                 .email("ali@example.com")
                 .build();
+    }
+
+    @AfterEach
+    public void tearDown() throws Exception {
+        customerDa.close();
     }
 
     @Test

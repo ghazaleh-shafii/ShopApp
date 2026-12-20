@@ -36,24 +36,24 @@ public class CustomerController implements Initializable {
         try {
             resetForm();
         } catch (Exception e) {
-            new Alert(Alert.AlertType.ERROR, "Customer Load Error : \n" + e.getMessage(), ButtonType.OK).showAndWait();
+            showError("Customer Load Error", e.getMessage());
         }
 
         newButton.setOnAction(event -> {
             try {
                 resetForm();
             } catch (Exception e) {
-                new Alert(Alert.AlertType.ERROR, "Customer Reset Error : \n" + e.getMessage(), ButtonType.OK).showAndWait();
+                showError("Customer Reset Error", e.getMessage());
             }
         });
 
         saveButton.setOnAction(event -> {
             try {
                 save(nameText.getText(), familyText.getText(), phoneText.getText(), emailText.getText());
-                new Alert(Alert.AlertType.INFORMATION, "Customer Saved", ButtonType.OK).showAndWait();
+                showInfo("Customer Saved");
                 resetForm();
             } catch (Exception e) {
-                new Alert(Alert.AlertType.ERROR, "Customer Save Error : \n" + e.getMessage(), ButtonType.OK).showAndWait();
+                showError("Customer Save Error", e.getMessage());
             }
         });
 
@@ -69,10 +69,10 @@ public class CustomerController implements Initializable {
                         phoneText.getText(),
                         emailText.getText()
                 );
-                new Alert(Alert.AlertType.INFORMATION, "Customer Updated", ButtonType.OK).showAndWait();
+                showInfo("Customer Updated");
                 resetForm();
             } catch (Exception e) {
-                new Alert(Alert.AlertType.ERROR, "Customer Update Error : \n" + e.getMessage(), ButtonType.OK).showAndWait();
+                showError("Customer Update Error", e.getMessage());
             }
         });
 
@@ -88,11 +88,11 @@ public class CustomerController implements Initializable {
                 );
                 if (askRemove.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
                     deleteById(Long.valueOf(idText.getText().trim()));
-                    new Alert(Alert.AlertType.INFORMATION, "Customer Removed", ButtonType.OK).showAndWait();
+                    showInfo("Customer Removed");
                     resetForm();
                 }
             } catch (Exception e) {
-                new Alert(Alert.AlertType.ERROR, "Customer Remove Error : \n" + e.getMessage(), ButtonType.OK).showAndWait();
+                showError("Customer Remove Error", e.getMessage());
             }
         });
 
@@ -107,11 +107,11 @@ public class CustomerController implements Initializable {
             }
         });
 
-        familySearchText.setOnKeyTyped(event -> {
+        familySearchText.textProperty().addListener((obs, oldVal, newVal) -> {
             try {
-                showDataOnTable(findByFamily(familySearchText.getText()));
+                showDataOnTable(findByFamily(newVal));
             } catch (Exception e) {
-                new Alert(Alert.AlertType.ERROR, "Customer Search Error : \n" + e.getMessage(), ButtonType.OK).showAndWait();
+                showError("Customer Search Error", e.getMessage());
             }
         });
     }
@@ -167,5 +167,13 @@ public class CustomerController implements Initializable {
         phoneColumn.setCellValueFactory(new PropertyValueFactory<>("phone"));
         emailColumn.setCellValueFactory(new PropertyValueFactory<>("email"));
         customerTable.setItems(customers);
+    }
+
+    private void showError(String header, String message) {
+        new Alert(Alert.AlertType.ERROR, header + " : \n" + message, ButtonType.OK).showAndWait();
+    }
+
+    private void showInfo(String message) {
+        new Alert(Alert.AlertType.INFORMATION, message, ButtonType.OK).showAndWait();
     }
 }

@@ -3,6 +3,7 @@ package com.mftplus.model.da;
 import com.mftplus.model.entity.Customer;
 import com.mftplus.model.entity.Product;
 import com.mftplus.model.entity.Sell;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -42,6 +43,13 @@ public class SellDaTest {
                 .totalPrice(90000.0)
                 .sellDate(LocalDate.now())
                 .build();
+    }
+
+    @AfterEach
+    public void tearDown() throws Exception {
+        sellDa.close();
+        customerDa.close();
+        productDa.close();
     }
 
     @Test

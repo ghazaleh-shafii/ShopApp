@@ -1,6 +1,7 @@
 package com.mftplus.model.da;
 
 import com.mftplus.model.entity.Product;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -10,8 +11,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ProductDaTest {
-    ProductDa productDa = new ProductDa();
-    Product product;
+    private final ProductDa productDa = new ProductDa();
+    private Product product;
 
     @BeforeEach
     public void init() {
@@ -20,6 +21,11 @@ public class ProductDaTest {
                 .brand("Asus")
                 .price(45000.0)
                 .build();
+    }
+
+    @AfterEach
+    public void tearDown() throws Exception {
+        productDa.close();
     }
 
     @Test

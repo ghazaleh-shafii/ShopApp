@@ -1,20 +1,50 @@
 package com.mftplus.model.bl;
 
+import com.mftplus.model.da.CustomerDa;
+import com.mftplus.model.da.ProductDa;
 import com.mftplus.model.da.SellDa;
+import com.mftplus.model.entity.Customer;
+import com.mftplus.model.entity.Product;
 import com.mftplus.model.entity.Sell;
 
 import java.util.List;
 
 public class SellBl {
     public void save(Sell sell) throws Exception {
+        validateSell(sell);
         try (SellDa sellDa = new SellDa()) {
             sellDa.save(sell);
         }
     }
 
     public void update(Sell sell) throws Exception {
+        if (sell.getId() == null) {
+            throw new IllegalArgumentException("Sell id is required");
+        }
+        validateSell(sell);
         try (SellDa sellDa = new SellDa()) {
             sellDa.update(sell);
+        }
+    }
+
+    private void validateSell(Sell sell) throws Exception {
+        if (sell.getQuantity() <= 0) {
+            throw new IllegalArgumentException("Quantity must be greater than 0");
+        }
+        try (CustomerDa customerDa = new CustomerDa()) {
+            Customer customer = customerDa.findById(sell.getCustomerId());
+            if (customer == null) {
+                throw new IllegalArgumentException("Customer not found");
+            }
+        }
+        try (ProductDa productDa = new ProductDa()) {
+            Product product = productDa.findById(sell.getProductId());
+            if (product == null) {
+                throw new IllegalArgumentException("Product not found");
+            }
+            if (sell.getTotalPrice() <= 0) {
+                sell.setTotalPrice(product.getPrice() * sell.getQuantity());
+            }
         }
     }
 

@@ -39,26 +39,26 @@ public class ProductController implements Initializable {
         try {
             resetForm();
         } catch (Exception e) {
-            new Alert(Alert.AlertType.ERROR, "Product Load Error : \n" + e.getMessage(), ButtonType.OK).showAndWait();
+            showError("Product Load Error", e.getMessage());
         }
 
         newButton.setOnAction(event -> {
             try {
                 resetForm();
             } catch (Exception e) {
-                new Alert(Alert.AlertType.ERROR, "Product Reset Error : \n" + e.getMessage(), ButtonType.OK).showAndWait();
+                showError("Product Reset Error", e.getMessage());
             }
         });
 
         saveButton.setOnAction(event -> {
             try {
                 save(nameText.getText(), brandText.getText(), Double.parseDouble(priceText.getText().trim()));
-                new Alert(Alert.AlertType.INFORMATION, "Product Saved", ButtonType.OK).showAndWait();
+                showInfo("Product Saved");
                 resetForm();
             } catch (NumberFormatException e) {
-                new Alert(Alert.AlertType.ERROR, "Please enter a valid number", ButtonType.OK).showAndWait();
+                showError("Input Error", "Please enter a valid number");
             } catch (Exception e) {
-                new Alert(Alert.AlertType.ERROR, "Product Save Error : \n" + e.getMessage(), ButtonType.OK).showAndWait();
+                showError("Product Save Error", e.getMessage());
             }
         });
 
@@ -73,12 +73,12 @@ public class ProductController implements Initializable {
                         brandText.getText(),
                         Double.parseDouble(priceText.getText().trim())
                 );
-                new Alert(Alert.AlertType.INFORMATION, "Product Updated", ButtonType.OK).showAndWait();
+                showInfo("Product Updated");
                 resetForm();
             } catch (NumberFormatException e) {
-                new Alert(Alert.AlertType.ERROR, "Please enter a valid number", ButtonType.OK).showAndWait();
+                showError("Input Error", "Please enter a valid number");
             } catch (Exception e) {
-                new Alert(Alert.AlertType.ERROR, "Product Update Error : \n" + e.getMessage(), ButtonType.OK).showAndWait();
+                showError("Product Update Error", e.getMessage());
             }
         });
 
@@ -94,11 +94,11 @@ public class ProductController implements Initializable {
                 );
                 if (askRemove.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
                     deleteById(Long.valueOf(idText.getText().trim()));
-                    new Alert(Alert.AlertType.INFORMATION, "Product Removed", ButtonType.OK).showAndWait();
+                    showInfo("Product Removed");
                     resetForm();
                 }
             } catch (Exception e) {
-                new Alert(Alert.AlertType.ERROR, "Product Remove Error : \n" + e.getMessage(), ButtonType.OK).showAndWait();
+                showError("Product Remove Error", e.getMessage());
             }
         });
 
@@ -112,11 +112,11 @@ public class ProductController implements Initializable {
             }
         });
 
-        nameSearchText.setOnKeyTyped(event -> {
+        nameSearchText.textProperty().addListener((obs, oldVal, newVal) -> {
             try {
-                showDataOnTable(findByNameLike(nameSearchText.getText()));
+                showDataOnTable(findByNameLike(newVal));
             } catch (Exception e) {
-                new Alert(Alert.AlertType.ERROR, "Product Search Error : \n" + e.getMessage(), ButtonType.OK).showAndWait();
+                showError("Product Search Error", e.getMessage());
             }
         });
     }
@@ -168,5 +168,13 @@ public class ProductController implements Initializable {
         brandColumn.setCellValueFactory(new PropertyValueFactory<>("brand"));
         priceColumn.setCellValueFactory(new PropertyValueFactory<>("price"));
         productTable.setItems(products);
+    }
+
+    private void showError(String header, String message) {
+        new Alert(Alert.AlertType.ERROR, header + " : \n" + message, ButtonType.OK).showAndWait();
+    }
+
+    private void showInfo(String message) {
+        new Alert(Alert.AlertType.INFORMATION, message, ButtonType.OK).showAndWait();
     }
 }

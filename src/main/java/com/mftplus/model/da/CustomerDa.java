@@ -13,10 +13,12 @@ public class CustomerDa implements AutoCloseable {
 
     public void save(Customer customer) throws SQLException {
         connection = ConnectionProvider.getInstance().getConnection();
-        preparedStatement = connection.prepareStatement("select customer_seq.nextval from dual");
-        ResultSet resultSet = preparedStatement.executeQuery();
-        resultSet.next();
-        customer.setId(resultSet.getLong("nextval"));
+
+        try (PreparedStatement seqStmt = connection.prepareStatement("select customer_seq.nextval from dual");
+             ResultSet resultSet = seqStmt.executeQuery()) {
+            resultSet.next();
+            customer.setId(resultSet.getLong(1));
+        }
 
         preparedStatement = connection.prepareStatement(
                 "INSERT INTO CUSTOMERS (ID, NAME, FAMILY, PHONE, EMAIL) VALUES (?, ?, ?, ?, ?)"
@@ -57,41 +59,36 @@ public class CustomerDa implements AutoCloseable {
                 "SELECT * FROM CUSTOMERS WHERE ID=?"
         );
         preparedStatement.setLong(1, customerId);
-        ResultSet resultSet = preparedStatement.executeQuery();
-        Customer customer = null;
-        if (resultSet.next()) {
-            customer = Customer
-                    .builder()
-                    .id(resultSet.getLong("ID"))
-                    .name(resultSet.getString("NAME"))
-                    .family(resultSet.getString("FAMILY"))
-                    .phone(resultSet.getString("PHONE"))
-                    .email(resultSet.getString("EMAIL"))
-                    .build();
+        try (ResultSet resultSet = preparedStatement.executeQuery()) {
+            if (resultSet.next()) {
+                return Customer.builder()
+                        .id(resultSet.getLong("ID"))
+                        .name(resultSet.getString("NAME"))
+                        .family(resultSet.getString("FAMILY"))
+                        .phone(resultSet.getString("PHONE"))
+                        .email(resultSet.getString("EMAIL"))
+                        .build();
+            }
+            return null;
         }
-        return customer;
     }
 
     public List<Customer> findAll() throws SQLException {
         connection = ConnectionProvider.getInstance().getConnection();
-        preparedStatement = connection.prepareStatement(
-                "SELECT * FROM CUSTOMERS"
-        );
-        ResultSet resultSet = preparedStatement.executeQuery();
-
-        List<Customer> customerList = new ArrayList<>();
-        while (resultSet.next()) {
-            Customer customer = Customer
-                    .builder()
-                    .id(resultSet.getLong("ID"))
-                    .name(resultSet.getString("NAME"))
-                    .family(resultSet.getString("FAMILY"))
-                    .phone(resultSet.getString("PHONE"))
-                    .email(resultSet.getString("EMAIL"))
-                    .build();
-            customerList.add(customer);
+        preparedStatement = connection.prepareStatement("SELECT * FROM CUSTOMERS");
+        try (ResultSet resultSet = preparedStatement.executeQuery()) {
+            List<Customer> customerList = new ArrayList<>();
+            while (resultSet.next()) {
+                customerList.add(Customer.builder()
+                        .id(resultSet.getLong("ID"))
+                        .name(resultSet.getString("NAME"))
+                        .family(resultSet.getString("FAMILY"))
+                        .phone(resultSet.getString("PHONE"))
+                        .email(resultSet.getString("EMAIL"))
+                        .build());
+            }
+            return customerList;
         }
-        return customerList;
     }
 
     public List<Customer> findByFamily(String family) throws SQLException {
@@ -100,21 +97,19 @@ public class CustomerDa implements AutoCloseable {
                 "SELECT * FROM CUSTOMERS WHERE FAMILY like ?"
         );
         preparedStatement.setString(1, family + "%");
-        ResultSet resultSet = preparedStatement.executeQuery();
-
-        List<Customer> customerList = new ArrayList<>();
-        while (resultSet.next()) {
-            Customer customer = Customer
-                    .builder()
-                    .id(resultSet.getLong("ID"))
-                    .name(resultSet.getString("NAME"))
-                    .family(resultSet.getString("FAMILY"))
-                    .phone(resultSet.getString("PHONE"))
-                    .email(resultSet.getString("EMAIL"))
-                    .build();
-            customerList.add(customer);
+        try (ResultSet resultSet = preparedStatement.executeQuery()) {
+            List<Customer> customerList = new ArrayList<>();
+            while (resultSet.next()) {
+                customerList.add(Customer.builder()
+                        .id(resultSet.getLong("ID"))
+                        .name(resultSet.getString("NAME"))
+                        .family(resultSet.getString("FAMILY"))
+                        .phone(resultSet.getString("PHONE"))
+                        .email(resultSet.getString("EMAIL"))
+                        .build());
+            }
+            return customerList;
         }
-        return customerList;
     }
 
     @Override

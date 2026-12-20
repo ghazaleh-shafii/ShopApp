@@ -6,6 +6,7 @@ import lombok.Setter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 
 @NoArgsConstructor
@@ -13,7 +14,7 @@ import java.time.LocalDate;
 @Setter
 @ToString
 @SuperBuilder
-public class Sell {
+public class Sell implements Serializable {
     private Long id;
     private Long customerId;
     private Long productId;

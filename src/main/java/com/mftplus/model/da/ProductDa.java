@@ -13,12 +13,13 @@ public class ProductDa implements AutoCloseable {
 
     public void save(Product product) throws SQLException {
         connection = ConnectionProvider.getInstance().getConnection();
-        preparedStatement = connection.prepareStatement(
-                "select product_seq.nextval from dual"
-        );
-        ResultSet resultSet = preparedStatement.executeQuery();
-        resultSet.next();
-        product.setId(resultSet.getLong("nextval"));
+
+        try (PreparedStatement seqStmt = connection.prepareStatement("select product_seq.nextval from dual");
+             ResultSet resultSet = seqStmt.executeQuery()) {
+            resultSet.next();
+            product.setId(resultSet.getLong(1));
+        }
+
         preparedStatement = connection.prepareStatement(
                 "INSERT INTO PRODUCTS(ID, NAME, BRAND, PRICE) VALUES(?,?,?,?)"
         );
@@ -56,39 +57,34 @@ public class ProductDa implements AutoCloseable {
                 "SELECT * FROM PRODUCTS WHERE ID=?"
         );
         preparedStatement.setLong(1, productId);
-        ResultSet resultSet = preparedStatement.executeQuery();
-        Product product = null;
-        if (resultSet.next()) {
-            product = Product
-                    .builder()
-                    .id(resultSet.getLong("ID"))
-                    .name(resultSet.getString("NAME"))
-                    .brand(resultSet.getString("BRAND"))
-                    .price(resultSet.getDouble("PRICE"))
-                    .build();
+        try (ResultSet resultSet = preparedStatement.executeQuery()) {
+            if (resultSet.next()) {
+                return Product.builder()
+                        .id(resultSet.getLong("ID"))
+                        .name(resultSet.getString("NAME"))
+                        .brand(resultSet.getString("BRAND"))
+                        .price(resultSet.getDouble("PRICE"))
+                        .build();
+            }
+            return null;
         }
-        return product;
     }
 
     public List<Product> findAll() throws SQLException {
         connection = ConnectionProvider.getInstance().getConnection();
-        preparedStatement = connection.prepareStatement(
-                "SELECT * FROM PRODUCTS"
-        );
-        ResultSet resultSet = preparedStatement.executeQuery();
-
-        List<Product> productList = new ArrayList<>();
-        while (resultSet.next()) {
-            Product product = Product
-                    .builder()
-                    .id(resultSet.getLong("ID"))
-                    .name(resultSet.getString("NAME"))
-                    .brand(resultSet.getString("BRAND"))
-                    .price(resultSet.getDouble("PRICE"))
-                    .build();
-            productList.add(product);
+        preparedStatement = connection.prepareStatement("SELECT * FROM PRODUCTS");
+        try (ResultSet resultSet = preparedStatement.executeQuery()) {
+            List<Product> productList = new ArrayList<>();
+            while (resultSet.next()) {
+                productList.add(Product.builder()
+                        .id(resultSet.getLong("ID"))
+                        .name(resultSet.getString("NAME"))
+                        .brand(resultSet.getString("BRAND"))
+                        .price(resultSet.getDouble("PRICE"))
+                        .build());
+            }
+            return productList;
         }
-        return productList;
     }
 
     public List<Product> findByNameLike(String name) throws SQLException {
@@ -97,20 +93,18 @@ public class ProductDa implements AutoCloseable {
                 "SELECT * FROM PRODUCTS WHERE NAME like ?"
         );
         preparedStatement.setString(1, name + "%");
-        ResultSet resultSet = preparedStatement.executeQuery();
-
-        List<Product> productList = new ArrayList<>();
-        while (resultSet.next()) {
-            Product product = Product
-                    .builder()
-                    .id(resultSet.getLong("ID"))
-                    .name(resultSet.getString("NAME"))
-                    .brand(resultSet.getString("BRAND"))
-                    .price(resultSet.getDouble("PRICE"))
-                    .build();
-            productList.add(product);
+        try (ResultSet resultSet = preparedStatement.executeQuery()) {
+            List<Product> productList = new ArrayList<>();
+            while (resultSet.next()) {
+                productList.add(Product.builder()
+                        .id(resultSet.getLong("ID"))
+                        .name(resultSet.getString("NAME"))
+                        .brand(resultSet.getString("BRAND"))
+                        .price(resultSet.getDouble("PRICE"))
+                        .build());
+            }
+            return productList;
         }
-        return productList;
     }
 
     @Override
