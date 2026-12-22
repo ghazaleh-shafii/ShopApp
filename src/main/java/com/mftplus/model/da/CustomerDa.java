@@ -12,74 +12,81 @@ import java.util.List;
 
 public class CustomerDa implements AutoCloseable {
     private Connection connection;
-    private PreparedStatement preparedStatement;
+
+    private Connection ensureConnection() throws SQLException {
+        if (connection == null || connection.isClosed()) {
+            connection = ConnectionProvider.getInstance().getConnection();
+        }
+        return connection;
+    }
 
     public void save(Customer customer) throws SQLException {
-        connection = ConnectionProvider.getInstance().getConnection();
+        Connection conn = ensureConnection();
 
-        try (PreparedStatement seqStmt = connection.prepareStatement("select customer_seq.nextval from dual");
+        try (PreparedStatement seqStmt = conn.prepareStatement("select customer_seq.nextval from dual");
              ResultSet resultSet = seqStmt.executeQuery()) {
             resultSet.next();
             customer.setId(resultSet.getLong(1));
         }
 
-        preparedStatement = connection.prepareStatement(
-                "INSERT INTO CUSTOMERS (ID, NAME, FAMILY, PHONE, EMAIL) VALUES (?, ?, ?, ?, ?)"
-        );
-        preparedStatement.setLong(1, customer.getId());
-        preparedStatement.setString(2, customer.getName());
-        preparedStatement.setString(3, customer.getFamily());
-        preparedStatement.setString(4, customer.getPhone());
-        preparedStatement.setString(5, customer.getEmail());
-        preparedStatement.execute();
+        String sql = "INSERT INTO CUSTOMERS (ID, NAME, FAMILY, PHONE, EMAIL) VALUES (?, ?, ?, ?, ?)";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, customer.getId());
+            ps.setString(2, customer.getName());
+            ps.setString(3, customer.getFamily());
+            ps.setString(4, customer.getPhone());
+            ps.setString(5, customer.getEmail());
+            ps.executeUpdate();
+        }
     }
 
     public void update(Customer customer) throws SQLException {
-        connection = ConnectionProvider.getInstance().getConnection();
-        preparedStatement = connection.prepareStatement(
-                "UPDATE CUSTOMERS SET NAME=?, FAMILY=?, PHONE=?, EMAIL=? WHERE ID=?"
-        );
-        preparedStatement.setString(1, customer.getName());
-        preparedStatement.setString(2, customer.getFamily());
-        preparedStatement.setString(3, customer.getPhone());
-        preparedStatement.setString(4, customer.getEmail());
-        preparedStatement.setLong(5, customer.getId());
-        preparedStatement.execute();
+        Connection conn = ensureConnection();
+        String sql = "UPDATE CUSTOMERS SET NAME=?, FAMILY=?, PHONE=?, EMAIL=? WHERE ID=?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, customer.getName());
+            ps.setString(2, customer.getFamily());
+            ps.setString(3, customer.getPhone());
+            ps.setString(4, customer.getEmail());
+            ps.setLong(5, customer.getId());
+            ps.executeUpdate();
+        }
     }
 
     public void deleteById(Long customerId) throws SQLException {
-        connection = ConnectionProvider.getInstance().getConnection();
-        preparedStatement = connection.prepareStatement(
-                "DELETE FROM CUSTOMERS WHERE ID=?"
-        );
-        preparedStatement.setLong(1, customerId);
-        preparedStatement.execute();
+        Connection conn = ensureConnection();
+        String sql = "DELETE FROM CUSTOMERS WHERE ID=?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, customerId);
+            ps.executeUpdate();
+        }
     }
 
     public Customer findById(Long customerId) throws SQLException {
-        connection = ConnectionProvider.getInstance().getConnection();
-        preparedStatement = connection.prepareStatement(
-                "SELECT * FROM CUSTOMERS WHERE ID=?"
-        );
-        preparedStatement.setLong(1, customerId);
-        try (ResultSet resultSet = preparedStatement.executeQuery()) {
-            if (resultSet.next()) {
-                return Customer.builder()
-                        .id(resultSet.getLong("ID"))
-                        .name(resultSet.getString("NAME"))
-                        .family(resultSet.getString("FAMILY"))
-                        .phone(resultSet.getString("PHONE"))
-                        .email(resultSet.getString("EMAIL"))
-                        .build();
+        Connection conn = ensureConnection();
+        String sql = "SELECT * FROM CUSTOMERS WHERE ID=?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, customerId);
+            try (ResultSet resultSet = ps.executeQuery()) {
+                if (resultSet.next()) {
+                    return Customer.builder()
+                            .id(resultSet.getLong("ID"))
+                            .name(resultSet.getString("NAME"))
+                            .family(resultSet.getString("FAMILY"))
+                            .phone(resultSet.getString("PHONE"))
+                            .email(resultSet.getString("EMAIL"))
+                            .build();
+                }
+                return null;
             }
-            return null;
         }
     }
 
     public List<Customer> findAll() throws SQLException {
-        connection = ConnectionProvider.getInstance().getConnection();
-        preparedStatement = connection.prepareStatement("SELECT * FROM CUSTOMERS");
-        try (ResultSet resultSet = preparedStatement.executeQuery()) {
+        Connection conn = ensureConnection();
+        String sql = "SELECT * FROM CUSTOMERS";
+        try (PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet resultSet = ps.executeQuery()) {
             List<Customer> customerList = new ArrayList<>();
             while (resultSet.next()) {
                 customerList.add(Customer.builder()
@@ -95,33 +102,30 @@ public class CustomerDa implements AutoCloseable {
     }
 
     public List<Customer> findByFamily(String family) throws SQLException {
-        connection = ConnectionProvider.getInstance().getConnection();
-        preparedStatement = connection.prepareStatement(
-                "SELECT * FROM CUSTOMERS WHERE FAMILY like ?"
-        );
-        preparedStatement.setString(1, family + "%");
-        try (ResultSet resultSet = preparedStatement.executeQuery()) {
-            List<Customer> customerList = new ArrayList<>();
-            while (resultSet.next()) {
-                customerList.add(Customer.builder()
-                        .id(resultSet.getLong("ID"))
-                        .name(resultSet.getString("NAME"))
-                        .family(resultSet.getString("FAMILY"))
-                        .phone(resultSet.getString("PHONE"))
-                        .email(resultSet.getString("EMAIL"))
-                        .build());
+        Connection conn = ensureConnection();
+        String sql = "SELECT * FROM CUSTOMERS WHERE FAMILY like ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, family + "%");
+            try (ResultSet resultSet = ps.executeQuery()) {
+                List<Customer> customerList = new ArrayList<>();
+                while (resultSet.next()) {
+                    customerList.add(Customer.builder()
+                            .id(resultSet.getLong("ID"))
+                            .name(resultSet.getString("NAME"))
+                            .family(resultSet.getString("FAMILY"))
+                            .phone(resultSet.getString("PHONE"))
+                            .email(resultSet.getString("EMAIL"))
+                            .build());
+                }
+                return customerList;
             }
-            return customerList;
         }
     }
 
     @Override
     public void close() throws Exception {
         System.out.println("Close Connection");
-        if (preparedStatement != null) {
-            preparedStatement.close();
-        }
-        if (connection != null) {
+        if (connection != null && !connection.isClosed()) {
             connection.close();
         }
     }

@@ -36,82 +36,90 @@ public class CustomerController implements Initializable {
         try {
             resetForm();
         } catch (Exception e) {
-            showError("Customer Load Error", e.getMessage());
+            Alert alert = new Alert(Alert.AlertType.ERROR, "Customer Load Error : \n" + e.getMessage(), ButtonType.OK);
+            alert.show();
         }
 
-        newButton.setOnAction(event -> {
+        newButton.setOnAction((event) -> {
             try {
                 resetForm();
             } catch (Exception e) {
-                showError("Customer Reset Error", e.getMessage());
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Customer Reset Error : \n" + e.getMessage(), ButtonType.OK);
+                alert.show();
             }
         });
 
-        saveButton.setOnAction(event -> {
+        saveButton.setOnAction((event) -> {
             try {
                 save(nameText.getText(), familyText.getText(), phoneText.getText(), emailText.getText());
-                showInfo("Customer Saved");
+                Alert alert = new Alert(Alert.AlertType.INFORMATION, "Customer Saved", ButtonType.OK);
+                alert.show();
                 resetForm();
             } catch (Exception e) {
-                showError("Customer Save Error", e.getMessage());
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Customer Save Error : \n" + e.getMessage(), ButtonType.OK);
+                alert.show();
             }
         });
 
-        editButton.setOnAction(event -> {
+        editButton.setOnAction((event) -> {
             try {
-                if (idText.getText().trim().isEmpty()) {
-                    return;
-                }
                 update(
-                        Long.valueOf(idText.getText().trim()),
+                        Long.valueOf(idText.getText()),
                         nameText.getText(),
                         familyText.getText(),
                         phoneText.getText(),
                         emailText.getText()
                 );
-                showInfo("Customer Updated");
+                Alert alert = new Alert(Alert.AlertType.INFORMATION, "Customer Updated", ButtonType.OK);
+                alert.show();
                 resetForm();
             } catch (Exception e) {
-                showError("Customer Update Error", e.getMessage());
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Customer Update Error : \n" + e.getMessage(), ButtonType.OK);
+                alert.show();
             }
         });
 
-        removeButton.setOnAction(event -> {
+        removeButton.setOnAction((event) -> {
             try {
-                if (idText.getText().trim().isEmpty()) {
-                    return;
-                }
                 Alert askRemove = new Alert(
                         Alert.AlertType.CONFIRMATION,
                         "Are you sure?",
                         ButtonType.YES, ButtonType.NO
                 );
-                if (askRemove.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
-                    deleteById(Long.valueOf(idText.getText().trim()));
-                    showInfo("Customer Removed");
+                if (askRemove.showAndWait().get() == ButtonType.YES) {
+                    deleteById(Long.valueOf(idText.getText()));
+                    Alert alert = new Alert(Alert.AlertType.INFORMATION, "Customer Removed", ButtonType.OK);
+                    alert.show();
                     resetForm();
                 }
             } catch (Exception e) {
-                showError("Customer Remove Error", e.getMessage());
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Customer Remove Error : \n" + e.getMessage(), ButtonType.OK);
+                alert.show();
             }
         });
 
-        customerTable.setOnMouseClicked(event -> {
-            Customer customer = customerTable.getSelectionModel().getSelectedItem();
-            if (customer != null) {
-                idText.setText(String.valueOf(customer.getId()));
-                nameText.setText(customer.getName());
-                familyText.setText(customer.getFamily());
-                phoneText.setText(customer.getPhone());
-                emailText.setText(customer.getEmail());
-            }
-        });
-
-        familySearchText.textProperty().addListener((obs, oldVal, newVal) -> {
+        customerTable.setOnMouseClicked((event) -> {
             try {
-                showDataOnTable(findByFamily(newVal));
+                Customer customer = customerTable.getSelectionModel().getSelectedItem();
+                if (customer != null) {
+                    idText.setText(String.valueOf(customer.getId()));
+                    nameText.setText(customer.getName());
+                    familyText.setText(customer.getFamily());
+                    phoneText.setText(customer.getPhone());
+                    emailText.setText(customer.getEmail());
+                }
             } catch (Exception e) {
-                showError("Customer Search Error", e.getMessage());
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Customer Show Error : \n" + e.getMessage(), ButtonType.OK);
+                alert.show();
+            }
+        });
+
+        familySearchText.setOnKeyTyped(event -> {
+            try {
+                showDataOnTable(findByFamily(familySearchText.getText()));
+            } catch (Exception e) {
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Customer Search Error : \n" + e.getMessage(), ButtonType.OK);
+                alert.show();
             }
         });
     }
@@ -160,20 +168,12 @@ public class CustomerController implements Initializable {
     }
 
     private void showDataOnTable(List<Customer> customerList) {
-        ObservableList<Customer> customers = FXCollections.observableArrayList(customerList);
+        ObservableList<Customer> customers = FXCollections.observableList(customerList);
         idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
         nameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
         familyColumn.setCellValueFactory(new PropertyValueFactory<>("family"));
         phoneColumn.setCellValueFactory(new PropertyValueFactory<>("phone"));
         emailColumn.setCellValueFactory(new PropertyValueFactory<>("email"));
         customerTable.setItems(customers);
-    }
-
-    private void showError(String header, String message) {
-        new Alert(Alert.AlertType.ERROR, header + " : \n" + message, ButtonType.OK).showAndWait();
-    }
-
-    private void showInfo(String message) {
-        new Alert(Alert.AlertType.INFORMATION, message, ButtonType.OK).showAndWait();
     }
 }

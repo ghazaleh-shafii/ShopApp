@@ -39,84 +39,88 @@ public class ProductController implements Initializable {
         try {
             resetForm();
         } catch (Exception e) {
-            showError("Product Load Error", e.getMessage());
+            Alert alert = new Alert(Alert.AlertType.ERROR, "Product Load Error : \n" + e.getMessage(), ButtonType.OK);
+            alert.show();
         }
 
-        newButton.setOnAction(event -> {
+        newButton.setOnAction((event) -> {
             try {
                 resetForm();
             } catch (Exception e) {
-                showError("Product Reset Error", e.getMessage());
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Product Reset Error : \n" + e.getMessage(), ButtonType.OK);
+                alert.show();
             }
         });
 
-        saveButton.setOnAction(event -> {
+        saveButton.setOnAction((event) -> {
             try {
-                save(nameText.getText(), brandText.getText(), Double.parseDouble(priceText.getText().trim()));
-                showInfo("Product Saved");
+                save(nameText.getText(), brandText.getText(), Double.parseDouble(priceText.getText()));
+                Alert alert = new Alert(Alert.AlertType.INFORMATION, "Product Saved", ButtonType.OK);
+                alert.show();
                 resetForm();
-            } catch (NumberFormatException e) {
-                showError("Input Error", "Please enter a valid number");
             } catch (Exception e) {
-                showError("Product Save Error", e.getMessage());
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Product Save Error : \n" + e.getMessage(), ButtonType.OK);
+                alert.show();
             }
         });
 
-        editButton.setOnAction(event -> {
+        editButton.setOnAction((event) -> {
             try {
-                if (idText.getText().trim().isEmpty()) {
-                    return;
-                }
                 update(
-                        Long.valueOf(idText.getText().trim()),
+                        Long.valueOf(idText.getText()),
                         nameText.getText(),
                         brandText.getText(),
-                        Double.parseDouble(priceText.getText().trim())
+                        Double.parseDouble(priceText.getText())
                 );
-                showInfo("Product Updated");
+                Alert alert = new Alert(Alert.AlertType.INFORMATION, "Product Updated", ButtonType.OK);
+                alert.show();
                 resetForm();
-            } catch (NumberFormatException e) {
-                showError("Input Error", "Please enter a valid number");
             } catch (Exception e) {
-                showError("Product Update Error", e.getMessage());
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Product Update Error : \n" + e.getMessage(), ButtonType.OK);
+                alert.show();
             }
         });
 
-        removeButton.setOnAction(event -> {
+        removeButton.setOnAction((event) -> {
             try {
-                if (idText.getText().trim().isEmpty()) {
-                    return;
-                }
                 Alert askRemove = new Alert(
                         Alert.AlertType.CONFIRMATION,
                         "Are you sure?",
                         ButtonType.YES, ButtonType.NO
                 );
-                if (askRemove.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
-                    deleteById(Long.valueOf(idText.getText().trim()));
-                    showInfo("Product Removed");
+                if (askRemove.showAndWait().get() == ButtonType.YES) {
+                    deleteById(Long.valueOf(idText.getText()));
+                    Alert alert = new Alert(Alert.AlertType.INFORMATION, "Product Removed", ButtonType.OK);
+                    alert.show();
                     resetForm();
                 }
             } catch (Exception e) {
-                showError("Product Remove Error", e.getMessage());
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Product Remove Error : \n" + e.getMessage(), ButtonType.OK);
+                alert.show();
             }
         });
 
-        productTable.setOnMouseClicked(event -> {
-            Product product = productTable.getSelectionModel().getSelectedItem();
-            if (product != null) {
-                idText.setText(String.valueOf(product.getId()));
-                nameText.setText(product.getName());
-                brandText.setText(product.getBrand());
-                priceText.setText(String.valueOf(product.getPrice()));
-            }
-        });
-
-        nameSearchText.textProperty().addListener((obs, oldVal, newVal) -> {
+        productTable.setOnMouseClicked((event) -> {
             try {
-                showDataOnTable(findByNameLike(newVal));
+                Product product = productTable.getSelectionModel().getSelectedItem();
+                if (product != null) {
+                    idText.setText(String.valueOf(product.getId()));
+                    nameText.setText(product.getName());
+                    brandText.setText(product.getBrand());
+                    priceText.setText(String.valueOf(product.getPrice()));
+                }
             } catch (Exception e) {
-                showError("Product Search Error", e.getMessage());
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Product Show Error : \n" + e.getMessage(), ButtonType.OK);
+                alert.show();
+            }
+        });
+
+        nameSearchText.setOnKeyTyped(event -> {
+            try {
+                showDataOnTable(findByNameLike(nameSearchText.getText()));
+            } catch (Exception e) {
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Product Search Error : \n" + e.getMessage(), ButtonType.OK);
+                alert.show();
             }
         });
     }
@@ -162,19 +166,11 @@ public class ProductController implements Initializable {
     }
 
     private void showDataOnTable(List<Product> productList) {
-        ObservableList<Product> products = FXCollections.observableArrayList(productList);
+        ObservableList<Product> products = FXCollections.observableList(productList);
         idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
         nameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
         brandColumn.setCellValueFactory(new PropertyValueFactory<>("brand"));
         priceColumn.setCellValueFactory(new PropertyValueFactory<>("price"));
         productTable.setItems(products);
-    }
-
-    private void showError(String header, String message) {
-        new Alert(Alert.AlertType.ERROR, header + " : \n" + message, ButtonType.OK).showAndWait();
-    }
-
-    private void showInfo(String message) {
-        new Alert(Alert.AlertType.INFORMATION, message, ButtonType.OK).showAndWait();
     }
 }

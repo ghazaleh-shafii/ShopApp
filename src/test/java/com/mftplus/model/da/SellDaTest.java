@@ -17,11 +17,13 @@ public class SellDaTest {
     private final SellDa sellDa = new SellDa();
     private final CustomerDa customerDa = new CustomerDa();
     private final ProductDa productDa = new ProductDa();
+    private Customer customer;
+    private Product product;
     private Sell sell;
 
     @BeforeEach
     public void init() throws SQLException {
-        Customer customer = Customer.builder()
+        customer = Customer.builder()
                 .name("Ali")
                 .family("Mohammadi")
                 .phone("09120000000")
@@ -29,7 +31,7 @@ public class SellDaTest {
                 .build();
         customerDa.save(customer);
 
-        Product product = Product.builder()
+        product = Product.builder()
                 .name("Laptop")
                 .brand("Asus")
                 .price(45000.0)
@@ -47,6 +49,24 @@ public class SellDaTest {
 
     @AfterEach
     public void tearDown() throws Exception {
+        if (sell != null && sell.getId() != null) {
+            try {
+                sellDa.deleteById(sell.getId());
+            } catch (Exception ignored) {
+            }
+        }
+        if (customer != null && customer.getId() != null) {
+            try {
+                customerDa.deleteById(customer.getId());
+            } catch (Exception ignored) {
+            }
+        }
+        if (product != null && product.getId() != null) {
+            try {
+                productDa.deleteById(product.getId());
+            } catch (Exception ignored) {
+            }
+        }
         sellDa.close();
         customerDa.close();
         productDa.close();
@@ -79,6 +99,7 @@ public class SellDaTest {
         sellDa.save(sell);
         sellDa.deleteById(sell.getId());
         assertNull(sellDa.findById(sell.getId()));
+        sell.setId(null);
     }
 
     @Test

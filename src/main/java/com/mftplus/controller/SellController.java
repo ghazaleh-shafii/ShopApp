@@ -46,108 +46,105 @@ public class SellController implements Initializable {
         try {
             resetForm();
         } catch (Exception e) {
-            showError("Sell Load Error", e.getMessage());
+            Alert alert = new Alert(Alert.AlertType.ERROR, "Sell Load Error : \n" + e.getMessage(), ButtonType.OK);
+            alert.show();
         }
 
-        newButton.setOnAction(event -> {
+        newButton.setOnAction((event) -> {
             try {
                 resetForm();
             } catch (Exception e) {
-                showError("Sell Reset Error", e.getMessage());
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Sell Reset Error : \n" + e.getMessage(), ButtonType.OK);
+                alert.show();
             }
         });
 
-        saveButton.setOnAction(event -> {
+        saveButton.setOnAction((event) -> {
             try {
-                LocalDate date = (sellDatePicker.getValue() != null) ? sellDatePicker.getValue() : LocalDate.now();
-                double totalPrice = totalPriceText.getText().trim().isEmpty()
-                        ? 0.0
-                        : Double.parseDouble(totalPriceText.getText().trim());
+                double totalPrice = totalPriceText.getText().isEmpty() ? 0.0 : Double.parseDouble(totalPriceText.getText());
                 save(
-                        Long.valueOf(customerIdText.getText().trim()),
-                        Long.valueOf(productIdText.getText().trim()),
-                        Integer.parseInt(quantityText.getText().trim()),
+                        Long.valueOf(customerIdText.getText()),
+                        Long.valueOf(productIdText.getText()),
+                        Integer.parseInt(quantityText.getText()),
                         totalPrice,
-                        date
+                        sellDatePicker.getValue()
                 );
-                showInfo("Sell Saved");
+                Alert alert = new Alert(Alert.AlertType.INFORMATION, "Sell Saved", ButtonType.OK);
+                alert.show();
                 resetForm();
-            } catch (NumberFormatException e) {
-                showError("Input Error", "Please enter a valid number");
             } catch (Exception e) {
-                showError("Sell Save Error", e.getMessage());
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Sell Save Error : \n" + e.getMessage(), ButtonType.OK);
+                alert.show();
             }
         });
 
-        editButton.setOnAction(event -> {
+        editButton.setOnAction((event) -> {
             try {
-                if (idText.getText().trim().isEmpty()) {
-                    return;
-                }
-                LocalDate date = (sellDatePicker.getValue() != null) ? sellDatePicker.getValue() : LocalDate.now();
-                double totalPrice = totalPriceText.getText().trim().isEmpty()
-                        ? 0.0
-                        : Double.parseDouble(totalPriceText.getText().trim());
+                double totalPrice = totalPriceText.getText().isEmpty() ? 0.0 : Double.parseDouble(totalPriceText.getText());
                 update(
-                        Long.valueOf(idText.getText().trim()),
-                        Long.valueOf(customerIdText.getText().trim()),
-                        Long.valueOf(productIdText.getText().trim()),
-                        Integer.parseInt(quantityText.getText().trim()),
+                        Long.valueOf(idText.getText()),
+                        Long.valueOf(customerIdText.getText()),
+                        Long.valueOf(productIdText.getText()),
+                        Integer.parseInt(quantityText.getText()),
                         totalPrice,
-                        date
+                        sellDatePicker.getValue()
                 );
-                showInfo("Sell Updated");
+                Alert alert = new Alert(Alert.AlertType.INFORMATION, "Sell Updated", ButtonType.OK);
+                alert.show();
                 resetForm();
-            } catch (NumberFormatException e) {
-                showError("Input Error", "Please enter a valid number");
             } catch (Exception e) {
-                showError("Sell Update Error", e.getMessage());
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Sell Update Error : \n" + e.getMessage(), ButtonType.OK);
+                alert.show();
             }
         });
 
-        removeButton.setOnAction(event -> {
+        removeButton.setOnAction((event) -> {
             try {
-                if (idText.getText().trim().isEmpty()) {
-                    return;
-                }
                 Alert askRemove = new Alert(
                         Alert.AlertType.CONFIRMATION,
                         "Are you sure?",
                         ButtonType.YES, ButtonType.NO
                 );
-                if (askRemove.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
-                    deleteById(Long.valueOf(idText.getText().trim()));
-                    showInfo("Sell Removed");
+                if (askRemove.showAndWait().get() == ButtonType.YES) {
+                    deleteById(Long.valueOf(idText.getText()));
+                    Alert alert = new Alert(Alert.AlertType.INFORMATION, "Sell Removed", ButtonType.OK);
+                    alert.show();
                     resetForm();
                 }
             } catch (Exception e) {
-                showError("Sell Remove Error", e.getMessage());
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Sell Remove Error : \n" + e.getMessage(), ButtonType.OK);
+                alert.show();
             }
         });
 
-        sellTable.setOnMouseClicked(event -> {
-            Sell sell = sellTable.getSelectionModel().getSelectedItem();
-            if (sell != null) {
-                idText.setText(String.valueOf(sell.getId()));
-                customerIdText.setText(String.valueOf(sell.getCustomerId()));
-                productIdText.setText(String.valueOf(sell.getProductId()));
-                quantityText.setText(String.valueOf(sell.getQuantity()));
-                totalPriceText.setText(String.valueOf(sell.getTotalPrice()));
-                sellDatePicker.setValue(sell.getSellDate());
-            }
-        });
-
-        customerSearchText.textProperty().addListener((obs, oldVal, newVal) -> {
+        sellTable.setOnMouseClicked((event) -> {
             try {
-                String text = newVal.trim();
+                Sell sell = sellTable.getSelectionModel().getSelectedItem();
+                if (sell != null) {
+                    idText.setText(String.valueOf(sell.getId()));
+                    customerIdText.setText(String.valueOf(sell.getCustomerId()));
+                    productIdText.setText(String.valueOf(sell.getProductId()));
+                    quantityText.setText(String.valueOf(sell.getQuantity()));
+                    totalPriceText.setText(String.valueOf(sell.getTotalPrice()));
+                    sellDatePicker.setValue(sell.getSellDate());
+                }
+            } catch (Exception e) {
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Sell Show Error : \n" + e.getMessage(), ButtonType.OK);
+                alert.show();
+            }
+        });
+
+        customerSearchText.setOnKeyTyped(event -> {
+            try {
+                String text = customerSearchText.getText().trim();
                 if (text.isEmpty()) {
                     showDataOnTable(findAll());
                 } else {
                     showDataOnTable(findByCustomerId(Long.valueOf(text)));
                 }
-            } catch (NumberFormatException ignored) {
             } catch (Exception e) {
-                showError("Sell Search Error", e.getMessage());
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Sell Search Error : \n" + e.getMessage(), ButtonType.OK);
+                alert.show();
             }
         });
     }
@@ -199,7 +196,7 @@ public class SellController implements Initializable {
     }
 
     private void showDataOnTable(List<Sell> sellList) {
-        ObservableList<Sell> sells = FXCollections.observableArrayList(sellList);
+        ObservableList<Sell> sells = FXCollections.observableList(sellList);
         idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
         customerIdColumn.setCellValueFactory(new PropertyValueFactory<>("customerId"));
         productIdColumn.setCellValueFactory(new PropertyValueFactory<>("productId"));
@@ -207,13 +204,5 @@ public class SellController implements Initializable {
         totalPriceColumn.setCellValueFactory(new PropertyValueFactory<>("totalPrice"));
         sellDateColumn.setCellValueFactory(new PropertyValueFactory<>("sellDate"));
         sellTable.setItems(sells);
-    }
-
-    private void showError(String header, String message) {
-        new Alert(Alert.AlertType.ERROR, header + " : \n" + message, ButtonType.OK).showAndWait();
-    }
-
-    private void showInfo(String message) {
-        new Alert(Alert.AlertType.INFORMATION, message, ButtonType.OK).showAndWait();
     }
 }

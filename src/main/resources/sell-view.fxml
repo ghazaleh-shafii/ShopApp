@@ -1,54 +1,60 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="com.mftplus.controller.SellController"
-            prefHeight="450.0" prefWidth="880.0">
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.RowConstraints?>
+
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="460.0" prefWidth="920.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mftplus.controller.SellController">
     <children>
-        <GridPane layoutX="24.0" layoutY="24.0" prefWidth="290.0" hgap="8.0" vgap="8.0">
+        <GridPane hgap="8.0" layoutX="20.0" layoutY="20.0" prefHeight="248.0" prefWidth="300.0" vgap="10.0">
+            <columnConstraints>
+                <ColumnConstraints hgrow="SOMETIMES" maxWidth="115.0" minWidth="10.0" prefWidth="85.0" />
+                <ColumnConstraints hgrow="SOMETIMES" maxWidth="215.0" minWidth="10.0" prefWidth="207.0" />
+            </columnConstraints>
+            <rowConstraints>
+                <RowConstraints minHeight="10.0" prefHeight="32.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="32.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="32.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="32.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="32.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="32.0" vgrow="SOMETIMES" />
+            </rowConstraints>
             <children>
-                <Label text="Id" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                <TextField fx:id="idText" editable="false" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-
-                <Label text="Customer Id" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-                <TextField fx:id="customerIdText" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-
-                <Label text="Product Id" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-                <TextField fx:id="productIdText" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
-
-                <Label text="Quantity" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-                <TextField fx:id="quantityText" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
-
-                <Label text="Total Price" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
-                <TextField fx:id="totalPriceText" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
-
-                <Label text="Sell Date" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
-                <DatePicker fx:id="sellDatePicker" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                <Label text="Id" />
+                <Label text="Customer Id" GridPane.rowIndex="1" />
+                <Label text="Product Id" GridPane.rowIndex="2" />
+                <Label text="Quantity" GridPane.rowIndex="3" />
+                <Label text="Total Price" GridPane.rowIndex="4" />
+                <Label text="Sell Date" GridPane.rowIndex="5" />
+                <TextField fx:id="idText" editable="false" GridPane.columnIndex="1" />
+                <TextField fx:id="customerIdText" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                <TextField fx:id="productIdText" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                <TextField fx:id="quantityText" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                <TextField fx:id="totalPriceText" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                <DatePicker fx:id="sellDatePicker" prefWidth="207.0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
             </children>
         </GridPane>
-
-        <HBox layoutX="24.0" layoutY="280.0" spacing="8.0">
-            <children>
-                <Button fx:id="newButton" text="New"/>
-                <Button fx:id="saveButton" text="Save"/>
-                <Button fx:id="editButton" text="Edit"/>
-                <Button fx:id="removeButton" text="Remove"/>
-            </children>
-        </HBox>
-
-        <Label layoutX="340.0" layoutY="28.0" text="Customer Id"/>
-        <TextField fx:id="customerSearchText" layoutX="430.0" layoutY="24.0" prefWidth="200.0"/>
-
-        <TableView fx:id="sellTable" layoutX="340.0" layoutY="68.0" prefHeight="350.0" prefWidth="515.0">
+        <Button fx:id="newButton" layoutX="20.0" layoutY="292.0" mnemonicParsing="false" prefHeight="28.0" prefWidth="64.0" text="New" />
+        <Button fx:id="saveButton" layoutX="92.0" layoutY="292.0" mnemonicParsing="false" prefHeight="28.0" prefWidth="64.0" text="Save" />
+        <Button fx:id="editButton" layoutX="164.0" layoutY="292.0" mnemonicParsing="false" prefHeight="28.0" prefWidth="64.0" text="Edit" />
+        <Button fx:id="removeButton" layoutX="236.0" layoutY="292.0" mnemonicParsing="false" prefHeight="28.0" prefWidth="76.0" text="Remove" />
+        <Label layoutX="345.0" layoutY="25.0" text="Customer Id" />
+        <TextField fx:id="customerSearchText" layoutX="435.0" layoutY="20.0" prefHeight="26.0" prefWidth="210.0" />
+        <TableView fx:id="sellTable" layoutX="345.0" layoutY="62.0" prefHeight="375.0" prefWidth="555.0">
             <columns>
-                <TableColumn fx:id="idColumn" prefWidth="55.0" text="Id"/>
-                <TableColumn fx:id="customerIdColumn" prefWidth="85.0" text="Customer"/>
-                <TableColumn fx:id="productIdColumn" prefWidth="80.0" text="Product"/>
-                <TableColumn fx:id="quantityColumn" prefWidth="75.0" text="Qty"/>
-                <TableColumn fx:id="totalPriceColumn" prefWidth="105.0" text="Total"/>
-                <TableColumn fx:id="sellDateColumn" prefWidth="115.0" text="Date"/>
+                <TableColumn fx:id="idColumn" prefWidth="60.0" text="Id" />
+                <TableColumn fx:id="customerIdColumn" prefWidth="92.0" text="Customer" />
+                <TableColumn fx:id="productIdColumn" prefWidth="85.0" text="Product" />
+                <TableColumn fx:id="quantityColumn" prefWidth="78.0" text="Qty" />
+                <TableColumn fx:id="totalPriceColumn" prefWidth="112.0" text="Total" />
+                <TableColumn fx:id="sellDateColumn" prefWidth="134.0" text="Date" />
             </columns>
         </TableView>
     </children>

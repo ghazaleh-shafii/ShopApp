@@ -18,7 +18,7 @@ public class SellBl {
     }
 
     public void update(Sell sell) throws Exception {
-        if (sell.getId() == null) {
+        if (sell == null || sell.getId() == null) {
             throw new IllegalArgumentException("Sell id is required");
         }
         validateSell(sell);
@@ -28,6 +28,15 @@ public class SellBl {
     }
 
     private void validateSell(Sell sell) throws Exception {
+        if (sell == null) {
+            throw new IllegalArgumentException("Sell is required");
+        }
+        if (sell.getCustomerId() == null) {
+            throw new IllegalArgumentException("Customer id is required");
+        }
+        if (sell.getProductId() == null) {
+            throw new IllegalArgumentException("Product id is required");
+        }
         if (sell.getQuantity() <= 0) {
             throw new IllegalArgumentException("Quantity must be greater than 0");
         }
@@ -49,6 +58,9 @@ public class SellBl {
     }
 
     public void deleteById(Long sellId) throws Exception {
+        if (sellId == null) {
+            throw new IllegalArgumentException("Sell id is required");
+        }
         try (SellDa sellDa = new SellDa()) {
             sellDa.deleteById(sellId);
         }

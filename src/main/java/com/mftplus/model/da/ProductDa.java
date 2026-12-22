@@ -12,71 +12,78 @@ import java.util.List;
 
 public class ProductDa implements AutoCloseable {
     private Connection connection;
-    private PreparedStatement preparedStatement;
+
+    private Connection ensureConnection() throws SQLException {
+        if (connection == null || connection.isClosed()) {
+            connection = ConnectionProvider.getInstance().getConnection();
+        }
+        return connection;
+    }
 
     public void save(Product product) throws SQLException {
-        connection = ConnectionProvider.getInstance().getConnection();
+        Connection conn = ensureConnection();
 
-        try (PreparedStatement seqStmt = connection.prepareStatement("select product_seq.nextval from dual");
+        try (PreparedStatement seqStmt = conn.prepareStatement("select product_seq.nextval from dual");
              ResultSet resultSet = seqStmt.executeQuery()) {
             resultSet.next();
             product.setId(resultSet.getLong(1));
         }
 
-        preparedStatement = connection.prepareStatement(
-                "INSERT INTO PRODUCTS(ID, NAME, BRAND, PRICE) VALUES(?,?,?,?)"
-        );
-        preparedStatement.setLong(1, product.getId());
-        preparedStatement.setString(2, product.getName());
-        preparedStatement.setString(3, product.getBrand());
-        preparedStatement.setDouble(4, product.getPrice());
-        preparedStatement.execute();
+        String sql = "INSERT INTO PRODUCTS(ID, NAME, BRAND, PRICE) VALUES(?,?,?,?)";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, product.getId());
+            ps.setString(2, product.getName());
+            ps.setString(3, product.getBrand());
+            ps.setDouble(4, product.getPrice());
+            ps.executeUpdate();
+        }
     }
 
     public void update(Product product) throws SQLException {
-        connection = ConnectionProvider.getInstance().getConnection();
-        preparedStatement = connection.prepareStatement(
-                "UPDATE PRODUCTS SET NAME=?, BRAND=?, PRICE=? WHERE ID=?"
-        );
-        preparedStatement.setString(1, product.getName());
-        preparedStatement.setString(2, product.getBrand());
-        preparedStatement.setDouble(3, product.getPrice());
-        preparedStatement.setLong(4, product.getId());
-        preparedStatement.execute();
+        Connection conn = ensureConnection();
+        String sql = "UPDATE PRODUCTS SET NAME=?, BRAND=?, PRICE=? WHERE ID=?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, product.getName());
+            ps.setString(2, product.getBrand());
+            ps.setDouble(3, product.getPrice());
+            ps.setLong(4, product.getId());
+            ps.executeUpdate();
+        }
     }
 
     public void deleteById(Long productId) throws SQLException {
-        connection = ConnectionProvider.getInstance().getConnection();
-        preparedStatement = connection.prepareStatement(
-                "DELETE FROM PRODUCTS WHERE ID=?"
-        );
-        preparedStatement.setLong(1, productId);
-        preparedStatement.execute();
+        Connection conn = ensureConnection();
+        String sql = "DELETE FROM PRODUCTS WHERE ID=?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, productId);
+            ps.executeUpdate();
+        }
     }
 
     public Product findById(Long productId) throws SQLException {
-        connection = ConnectionProvider.getInstance().getConnection();
-        preparedStatement = connection.prepareStatement(
-                "SELECT * FROM PRODUCTS WHERE ID=?"
-        );
-        preparedStatement.setLong(1, productId);
-        try (ResultSet resultSet = preparedStatement.executeQuery()) {
-            if (resultSet.next()) {
-                return Product.builder()
-                        .id(resultSet.getLong("ID"))
-                        .name(resultSet.getString("NAME"))
-                        .brand(resultSet.getString("BRAND"))
-                        .price(resultSet.getDouble("PRICE"))
-                        .build();
+        Connection conn = ensureConnection();
+        String sql = "SELECT * FROM PRODUCTS WHERE ID=?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, productId);
+            try (ResultSet resultSet = ps.executeQuery()) {
+                if (resultSet.next()) {
+                    return Product.builder()
+                            .id(resultSet.getLong("ID"))
+                            .name(resultSet.getString("NAME"))
+                            .brand(resultSet.getString("BRAND"))
+                            .price(resultSet.getDouble("PRICE"))
+                            .build();
+                }
+                return null;
             }
-            return null;
         }
     }
 
     public List<Product> findAll() throws SQLException {
-        connection = ConnectionProvider.getInstance().getConnection();
-        preparedStatement = connection.prepareStatement("SELECT * FROM PRODUCTS");
-        try (ResultSet resultSet = preparedStatement.executeQuery()) {
+        Connection conn = ensureConnection();
+        String sql = "SELECT * FROM PRODUCTS";
+        try (PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet resultSet = ps.executeQuery()) {
             List<Product> productList = new ArrayList<>();
             while (resultSet.next()) {
                 productList.add(Product.builder()
@@ -91,32 +98,29 @@ public class ProductDa implements AutoCloseable {
     }
 
     public List<Product> findByNameLike(String name) throws SQLException {
-        connection = ConnectionProvider.getInstance().getConnection();
-        preparedStatement = connection.prepareStatement(
-                "SELECT * FROM PRODUCTS WHERE NAME like ?"
-        );
-        preparedStatement.setString(1, name + "%");
-        try (ResultSet resultSet = preparedStatement.executeQuery()) {
-            List<Product> productList = new ArrayList<>();
-            while (resultSet.next()) {
-                productList.add(Product.builder()
-                        .id(resultSet.getLong("ID"))
-                        .name(resultSet.getString("NAME"))
-                        .brand(resultSet.getString("BRAND"))
-                        .price(resultSet.getDouble("PRICE"))
-                        .build());
+        Connection conn = ensureConnection();
+        String sql = "SELECT * FROM PRODUCTS WHERE NAME like ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, name + "%");
+            try (ResultSet resultSet = ps.executeQuery()) {
+                List<Product> productList = new ArrayList<>();
+                while (resultSet.next()) {
+                    productList.add(Product.builder()
+                            .id(resultSet.getLong("ID"))
+                            .name(resultSet.getString("NAME"))
+                            .brand(resultSet.getString("BRAND"))
+                            .price(resultSet.getDouble("PRICE"))
+                            .build());
+                }
+                return productList;
             }
-            return productList;
         }
     }
 
     @Override
     public void close() throws Exception {
         System.out.println("Close connection");
-        if (preparedStatement != null) {
-            preparedStatement.close();
-        }
-        if (connection != null) {
+        if (connection != null && !connection.isClosed()) {
             connection.close();
         }
     }
