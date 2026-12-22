@@ -33,6 +33,7 @@ public class ProductController implements Initializable {
     private TableColumn<Product, Double> priceColumn;
 
     private final ProductBl productBl = new ProductBl();
+    private boolean resetting = false;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -54,7 +55,7 @@ public class ProductController implements Initializable {
 
         saveButton.setOnAction((event) -> {
             try {
-                save(nameText.getText(), brandText.getText(), Double.parseDouble(priceText.getText()));
+                save(nameText.getText(), brandText.getText(), Double.parseDouble(priceText.getText().trim()));
                 Alert alert = new Alert(Alert.AlertType.INFORMATION, "Product Saved", ButtonType.OK);
                 alert.show();
                 resetForm();
@@ -66,11 +67,14 @@ public class ProductController implements Initializable {
 
         editButton.setOnAction((event) -> {
             try {
+                if (idText.getText().trim().isEmpty()) {
+                    return;
+                }
                 update(
-                        Long.valueOf(idText.getText()),
+                        Long.valueOf(idText.getText().trim()),
                         nameText.getText(),
                         brandText.getText(),
-                        Double.parseDouble(priceText.getText())
+                        Double.parseDouble(priceText.getText().trim())
                 );
                 Alert alert = new Alert(Alert.AlertType.INFORMATION, "Product Updated", ButtonType.OK);
                 alert.show();
@@ -83,13 +87,16 @@ public class ProductController implements Initializable {
 
         removeButton.setOnAction((event) -> {
             try {
+                if (idText.getText().trim().isEmpty()) {
+                    return;
+                }
                 Alert askRemove = new Alert(
                         Alert.AlertType.CONFIRMATION,
                         "Are you sure?",
                         ButtonType.YES, ButtonType.NO
                 );
-                if (askRemove.showAndWait().get() == ButtonType.YES) {
-                    deleteById(Long.valueOf(idText.getText()));
+                if (askRemove.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
+                    deleteById(Long.valueOf(idText.getText().trim()));
                     Alert alert = new Alert(Alert.AlertType.INFORMATION, "Product Removed", ButtonType.OK);
                     alert.show();
                     resetForm();
@@ -116,6 +123,9 @@ public class ProductController implements Initializable {
         });
 
         nameSearchText.setOnKeyTyped(event -> {
+            if (resetting) {
+                return;
+            }
             try {
                 showDataOnTable(findByNameLike(nameSearchText.getText()));
             } catch (Exception e) {
@@ -126,12 +136,17 @@ public class ProductController implements Initializable {
     }
 
     private void resetForm() throws Exception {
-        idText.clear();
-        nameText.clear();
-        brandText.clear();
-        priceText.clear();
-        nameSearchText.clear();
-        showDataOnTable(findAll());
+        resetting = true;
+        try {
+            idText.clear();
+            nameText.clear();
+            brandText.clear();
+            priceText.clear();
+            nameSearchText.clear();
+            showDataOnTable(findAll());
+        } finally {
+            resetting = false;
+        }
     }
 
     private void save(String name, String brand, double price) throws Exception {

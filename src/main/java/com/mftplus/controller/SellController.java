@@ -40,6 +40,7 @@ public class SellController implements Initializable {
     private TableColumn<Sell, LocalDate> sellDateColumn;
 
     private final SellBl sellBl = new SellBl();
+    private boolean resetting = false;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -61,11 +62,13 @@ public class SellController implements Initializable {
 
         saveButton.setOnAction((event) -> {
             try {
-                double totalPrice = totalPriceText.getText().isEmpty() ? 0.0 : Double.parseDouble(totalPriceText.getText());
+                double totalPrice = totalPriceText.getText().trim().isEmpty()
+                        ? 0.0
+                        : Double.parseDouble(totalPriceText.getText().trim());
                 save(
-                        Long.valueOf(customerIdText.getText()),
-                        Long.valueOf(productIdText.getText()),
-                        Integer.parseInt(quantityText.getText()),
+                        Long.valueOf(customerIdText.getText().trim()),
+                        Long.valueOf(productIdText.getText().trim()),
+                        Integer.parseInt(quantityText.getText().trim()),
                         totalPrice,
                         sellDatePicker.getValue()
                 );
@@ -80,12 +83,17 @@ public class SellController implements Initializable {
 
         editButton.setOnAction((event) -> {
             try {
-                double totalPrice = totalPriceText.getText().isEmpty() ? 0.0 : Double.parseDouble(totalPriceText.getText());
+                if (idText.getText().trim().isEmpty()) {
+                    return;
+                }
+                double totalPrice = totalPriceText.getText().trim().isEmpty()
+                        ? 0.0
+                        : Double.parseDouble(totalPriceText.getText().trim());
                 update(
-                        Long.valueOf(idText.getText()),
-                        Long.valueOf(customerIdText.getText()),
-                        Long.valueOf(productIdText.getText()),
-                        Integer.parseInt(quantityText.getText()),
+                        Long.valueOf(idText.getText().trim()),
+                        Long.valueOf(customerIdText.getText().trim()),
+                        Long.valueOf(productIdText.getText().trim()),
+                        Integer.parseInt(quantityText.getText().trim()),
                         totalPrice,
                         sellDatePicker.getValue()
                 );
@@ -100,13 +108,16 @@ public class SellController implements Initializable {
 
         removeButton.setOnAction((event) -> {
             try {
+                if (idText.getText().trim().isEmpty()) {
+                    return;
+                }
                 Alert askRemove = new Alert(
                         Alert.AlertType.CONFIRMATION,
                         "Are you sure?",
                         ButtonType.YES, ButtonType.NO
                 );
-                if (askRemove.showAndWait().get() == ButtonType.YES) {
-                    deleteById(Long.valueOf(idText.getText()));
+                if (askRemove.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
+                    deleteById(Long.valueOf(idText.getText().trim()));
                     Alert alert = new Alert(Alert.AlertType.INFORMATION, "Sell Removed", ButtonType.OK);
                     alert.show();
                     resetForm();
@@ -135,11 +146,14 @@ public class SellController implements Initializable {
         });
 
         customerSearchText.setOnKeyTyped(event -> {
+            if (resetting) {
+                return;
+            }
             try {
                 String text = customerSearchText.getText().trim();
                 if (text.isEmpty()) {
                     showDataOnTable(findAll());
-                } else {
+                } else if (text.matches("\\d+")) {
                     showDataOnTable(findByCustomerId(Long.valueOf(text)));
                 }
             } catch (Exception e) {
@@ -150,14 +164,19 @@ public class SellController implements Initializable {
     }
 
     private void resetForm() throws Exception {
-        idText.clear();
-        customerIdText.clear();
-        productIdText.clear();
-        quantityText.clear();
-        totalPriceText.clear();
-        customerSearchText.clear();
-        sellDatePicker.setValue(LocalDate.now());
-        showDataOnTable(findAll());
+        resetting = true;
+        try {
+            idText.clear();
+            customerIdText.clear();
+            productIdText.clear();
+            quantityText.clear();
+            totalPriceText.clear();
+            customerSearchText.clear();
+            sellDatePicker.setValue(LocalDate.now());
+            showDataOnTable(findAll());
+        } finally {
+            resetting = false;
+        }
     }
 
     private void save(Long customerId, Long productId, int quantity, double totalPrice, LocalDate sellDate) throws Exception {

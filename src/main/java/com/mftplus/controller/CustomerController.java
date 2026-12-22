@@ -30,6 +30,7 @@ public class CustomerController implements Initializable {
     private TableColumn<Customer, String> nameColumn, familyColumn, phoneColumn, emailColumn;
 
     private final CustomerBl customerBl = new CustomerBl();
+    private boolean resetting = false;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -63,8 +64,11 @@ public class CustomerController implements Initializable {
 
         editButton.setOnAction((event) -> {
             try {
+                if (idText.getText().trim().isEmpty()) {
+                    return;
+                }
                 update(
-                        Long.valueOf(idText.getText()),
+                        Long.valueOf(idText.getText().trim()),
                         nameText.getText(),
                         familyText.getText(),
                         phoneText.getText(),
@@ -81,13 +85,16 @@ public class CustomerController implements Initializable {
 
         removeButton.setOnAction((event) -> {
             try {
+                if (idText.getText().trim().isEmpty()) {
+                    return;
+                }
                 Alert askRemove = new Alert(
                         Alert.AlertType.CONFIRMATION,
                         "Are you sure?",
                         ButtonType.YES, ButtonType.NO
                 );
-                if (askRemove.showAndWait().get() == ButtonType.YES) {
-                    deleteById(Long.valueOf(idText.getText()));
+                if (askRemove.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
+                    deleteById(Long.valueOf(idText.getText().trim()));
                     Alert alert = new Alert(Alert.AlertType.INFORMATION, "Customer Removed", ButtonType.OK);
                     alert.show();
                     resetForm();
@@ -115,6 +122,9 @@ public class CustomerController implements Initializable {
         });
 
         familySearchText.setOnKeyTyped(event -> {
+            if (resetting) {
+                return;
+            }
             try {
                 showDataOnTable(findByFamily(familySearchText.getText()));
             } catch (Exception e) {
@@ -125,13 +135,18 @@ public class CustomerController implements Initializable {
     }
 
     private void resetForm() throws Exception {
-        idText.clear();
-        nameText.clear();
-        familyText.clear();
-        phoneText.clear();
-        emailText.clear();
-        familySearchText.clear();
-        showDataOnTable(findAll());
+        resetting = true;
+        try {
+            idText.clear();
+            nameText.clear();
+            familyText.clear();
+            phoneText.clear();
+            emailText.clear();
+            familySearchText.clear();
+            showDataOnTable(findAll());
+        } finally {
+            resetting = false;
+        }
     }
 
     private void save(String name, String family, String phone, String email) throws Exception {
